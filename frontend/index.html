@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 面试助手 - Interview Copilot Demo</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="top-nav">
+        <div class="brand">🤖 AI 面试助手</div>
+        <div class="user-info" id="navUserInfo"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🤖 AI 面试助手 Interview Copilot</h1>
+            <p>上传您的材料，获取个性化面试方案，通过模拟练习提升成功率</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="step">
+                    <div class="step-title"><span class="step-icon">1</span> 输入面试目标与背景</div>
+                    <label for="job_description"><strong>岗位要求 / 面试目标</strong></label>
+                    <textarea id="job_description" placeholder="例如：某互联网公司招聘市场运营实习生，岗位职责包括协助完成线上活动策划、用户增长活动执行..."></textarea>
+
+                    <label for="resume_text" style="margin-top: 1.5rem; display: block;"><strong>简历 / 个人背景</strong></label>
+                    <textarea id="resume_text" placeholder="请将您的简历内容粘贴在此处，或上传 PDF 简历自动解析..."></textarea>
+
+                    <div style="margin-top: 1rem;">
+                        <label for="resume_pdf"><strong>或上传 PDF 简历</strong></label>
+                        <input type="file" id="resume_pdf" accept=".pdf" style="margin-top: 0.5rem;">
+                        <button class="btn btn-secondary" onclick="uploadResumePdf(this)" style="margin-top: 0.5rem; width: 100%;">
+                            <span id="uploadBtnText">📄 解析 PDF 简历</span>
+                            <span id="uploadLoading" class="hidden">⏳ 解析中...</span>
+                        </button>
+                    </div>
+
+                    <button class="btn" onclick="generateInterviewPlan(this)" style="margin-top: 1.5rem; width: 100%;">
+                        <span id="generateBtnText">🚀 生成我的面试准备方案</span>
+                        <span id="generateLoading" class="hidden">⏳ 分析中，约需 30-60 秒...</span>
+                    </button>
+                </div>
+
+                <div class="step" id="step2" style="display: none;">
+                    <div class="step-title"><span class="step-icon">2</span> 选择问题开始练习</div>
+                    <p>以下是根据您的背景生成的推荐面试题，点击任一问题开始回答：</p>
+                    <div class="question-list" id="questionList"></div>
+                </div>
+
+                <div class="tab-container">
+                    <button class="tab active" onclick="switchTab('practice', this)">💬 回答练习</button>
+                    <button class="tab" onclick="switchTab('history', this)">📚 历史记录</button>
+                </div>
+                <div id="tabPractice" class="tab-content active">
+                    <div class="step" id="step3" style="display: none;">
+                        <div class="step-title"><span class="step-icon">3</span> 撰写您的回答</div>
+                        <p><strong id="currentQuestionText"></strong></p>
+                        <textarea id="userAnswer" placeholder="请在此处输入您的回答...（建议使用 STAR 法则：情境、任务、行动、结果）" rows="6"></textarea>
+                        <button class="btn" onclick="submitAnswer(this)" style="margin-top: 1rem; width: 100%;">
+                            <span id="submitBtnText">📤 提交回答，获取 AI 反馈</span>
+                            <span id="submitLoading" class="hidden">⏳ 评估中...</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="tabHistory" class="tab-content">
+                    <div class="step">
+                        <div class="step-title"><span class="step-icon">📊</span> 练习历史</div>
+                        <p>登录后可保存并查看历史记录。</p>
+                        <button class="btn btn-secondary" onclick="loadHistory()" style="margin-bottom: 1rem;">🔄 刷新记录</button>
+                        <div id="historyList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div id="resultPanel">
+                    <div style="text-align: center; padding: 3rem; color: #6c757d;">
+                        <h3>👈 请在左侧输入信息并生成方案</h3>
+                        <p>您的个性化面试准备方案和 AI 反馈将显示在此处。</p>
+                    </div>
+                </div>
+                <div id="planResult" class="hidden">
+                    <div class="step-title"><span class="step-icon">📋</span> 您的专属面试准备方案</div>
+                    <div id="matchAnalysis" class="result-box"></div>
+                    <div class="mt-2">
+                        <div class="step-title"><span class="step-icon">❓</span> 推荐面试题</div>
+                        <p>系统已基于您的材料，生成了以下可能被问及的问题：</p>
+                        <div id="predictedQuestions" class="result-box"></div>
+                    </div>
+                </div>
+                <div id="feedbackResult" class="hidden">
+                    <div class="step-title"><span class="step-icon">✨</span> AI 反馈与建议</div>
+                    <div class="feedback-score" id="scoreDisplay"></div>
+                    <div id="diagnosisFeedback" class="result-box"></div>
+                    <div id="suggestionFeedback" class="result-box" style="border-left-color: #17a2b8; margin-top: 1rem;"></div>
+                    <div class="mt-2">
+                        <button class="btn" onclick="backToQuestions()">🔄 继续练习其他问题</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script src="/static/auth.js"></script>
+</body>
+</html>
