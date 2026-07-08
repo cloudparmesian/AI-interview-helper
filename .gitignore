@@ -1,5 +1,4 @@
-# 环境与密钥
-backend/.env
+# 环境与密钥（.env.local 等本地覆盖文件仍忽略）
 .env
 *.env.local
 
@@ -9,10 +8,6 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
-
-# 本地数据库
-data/
-*.db
 
 # IDE
 .idea/
