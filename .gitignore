@@ -1,5 +1,5 @@
-# 环境与密钥（.env.local 等本地覆盖文件仍忽略）
-.env
+# 本地覆盖配置（backend/.env 需纳入仓库时请保留未忽略）
+/.env
 *.env.local
 
 # Python
