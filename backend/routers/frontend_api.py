@@ -1,5 +1,7 @@
 """前端兼容 API：将 /api/* 请求桥接到 AI 模块与数据库。"""
 
+import re
+
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
@@ -69,10 +71,15 @@ class LoginRequest(BaseModel):
     password: str
 
 
+def _summary_body(summary: str) -> str:
+    """简要说明区不再重复展示分数（分数已在「综合匹配度」一行展示）。"""
+    return re.sub(r"^匹配度[\d.]+分[：:，,]\s*", "", (summary or "").strip())
+
+
 def format_match_analysis(match: dict) -> str:
   parts = [
       f"<p><strong>综合匹配度：</strong><span style='color:#667eea;font-size:1.2em;'>{match['match_score']}%</span></p>",
-      f"<p><strong>简要说明：</strong>{match['summary']}</p>",
+      f"<p><strong>简要说明：</strong>{_summary_body(match.get('summary', ''))}</p>",
       "<p><strong>优势：</strong></p><ul>"
       + "".join(f"<li>{item}</li>" for item in match.get("strengths", []))
       + "</ul>",

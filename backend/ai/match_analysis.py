@@ -1,4 +1,5 @@
 from .client import chat_json
+from .match_score_guard import enforce_match_score
 from .prompts import MATCH_ANALYSIS_PROMPT
 from .schemas import MatchAnalysisResult
 
@@ -9,4 +10,5 @@ def analyze_match(job_target: str, resume: str) -> MatchAnalysisResult:
         job_target=job_target.strip(),
         resume=resume.strip(),
     )
-    return chat_json(prompt, MatchAnalysisResult)
+    result = chat_json(prompt, MatchAnalysisResult)
+    return enforce_match_score(job_target, resume, result)
