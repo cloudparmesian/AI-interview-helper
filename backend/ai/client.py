@@ -31,7 +31,7 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
-def chat_json(prompt: str, schema: type[T], max_retries: int = 2) -> T:
+def chat_json(prompt: str, schema: type[T], max_retries: int = 2, **create_kwargs) -> T:
     """调用大模型并解析为结构化对象，失败时自动重试。"""
     if config.MOCK_MODE:
         from .mock_data import get_mock_response
@@ -63,6 +63,7 @@ def chat_json(prompt: str, schema: type[T], max_retries: int = 2) -> T:
                 messages=messages,
                 temperature=0.3,
                 response_format={"type": "json_object"},
+                **create_kwargs,
             )
         except Exception as exc:
             raise RuntimeError(

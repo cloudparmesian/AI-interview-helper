@@ -118,4 +118,6 @@ project1_public/
 - 数据库文件自动创建于 `data/app.db`
 - 未登录用户可使用主流程，但历史记录需登录后保存
 - `MOCK_MODE=true` 适合前端联调与离线演示
-- `/questions/` 接口会连续调用两次大模型，耗时约 30–60 秒
+- `/questions/` 与 `/api/generate_plan` 已合并为**一次**大模型调用（匹配度 + 5 道题），耗时约 15–30 秒
+- `/answer/` 回答评分已限制 `optimized_answer` 输出长度（约 150–200 字），耗时约 10–20 秒
+- 如需进一步提速，可在 `.env` 将 `LLM_MODEL` 改为 `qwen-turbo`

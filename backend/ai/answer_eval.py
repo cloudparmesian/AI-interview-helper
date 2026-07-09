@@ -18,4 +18,4 @@ def evaluate_answer(
         focus_point=focus_point.strip(),
         user_answer=user_answer.strip(),
     )
-    return chat_json(prompt, AnswerEvalResult)
+    return chat_json(prompt, AnswerEvalResult, max_tokens=900)

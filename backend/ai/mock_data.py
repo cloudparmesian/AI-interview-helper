@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from .schemas import AnswerEvalResult, MatchAnalysisResult, QuestionListResult
+from .schemas import AnswerEvalResult, InterviewPlan, MatchAnalysisResult, QuestionListResult
 
 
 def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
@@ -11,7 +11,7 @@ def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
     if name == "MatchAnalysisResult":
         return {
             "match_score": 68.0,
-            "summary": "候选人具备基础活动策划与执行经验，与运营实习岗位要求部分匹配，但缺少互联网运营实战和数据复盘经历。",
+            "summary": "匹配度68分：具备社团活动策划、社群答疑与数据整理经历，与运营实习的执行类要求部分契合；但缺少互联网线上运营实战、活动复盘与增长分析经验，因此未能达到更高匹配。",
             "strengths": [
                 "有社团招新活动的完整参与经历，涵盖宣传、社群答疑和现场执行",
                 "具备基础的数据整理意识（收集 300+ 报名信息）",
@@ -20,12 +20,13 @@ def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
             "weaknesses": [
                 "无正式互联网运营实习经历，对线上活动策划理解可能偏浅",
                 "缺少活动效果复盘和数据分析的具体案例",
-                "回答中尚未体现内容敏感度和用户增长相关思考",
+                "尚未体现内容敏感度和用户增长相关思考",
             ],
             "suggestions": [
-                "将社团招新经历按 STAR 法则整理，突出个人贡献和量化结果",
-                "补充课程项目中竞品分析的具体发现和结论",
-                "了解目标公司的典型运营活动类型，准备 1-2 个可讨论的案例",
+                "可迁移：社团招新中的宣传文案、群答疑、报名整理可对应运营的活动执行与社群维护能力",
+                "可迁移：课程项目竞品整理经验可对应岗位的信息收集与归纳要求",
+                "优先补齐：补充 1 个活动复盘案例（转化数据、改进点），强化数据意识",
+                "优先补齐：了解目标公司典型线上活动类型，准备可讨论的运营案例",
             ],
         }
 
@@ -55,6 +56,12 @@ def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
             ]
         }
 
+    if name == "InterviewPlan":
+        return {
+            "match_analysis": get_mock_response(prompt, MatchAnalysisResult),
+            "questions": get_mock_response(prompt, QuestionListResult)["questions"],
+        }
+
     if name == "AnswerEvalResult":
         return {
             "score": 42.0,
@@ -76,12 +83,9 @@ def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
                 "加入量化数据增强说服力",
             ],
             "optimized_answer": (
-                "我想应聘市场运营实习，主要有两方面原因：一是我在学校社团新生招募活动中"
-                "积累了活动策划和执行经验，负责宣传文案撰写、微信群答疑、报名表整理和现场签到，"
-                "活动期间共收集 300 余份报名信息并协助完成两场线下宣讲；二是我参与过课程小组项目的"
-                "竞品资料整理和汇报 PPT 制作，培养了信息收集和归纳能力。"
-                "我认为自己的优势在于执行力强、沟通能力好，能够将活动从策划到落地完整推进。"
-                "[待补充：活动中个人最关键的决策或创新点]"
+                "我在社团新生招募活动中负责宣传文案、群答疑和报名整理，收集 300 余份报名信息并协助两场宣讲；"
+                "课程项目中完成竞品资料整理与汇报。优势是执行力强、能将活动从策划到落地推进。"
+                "[待补充：个人最关键贡献与转化数据]"
             ),
             "details_to_add": [
                 "社团招新活动中你个人最关键的贡献是什么？",
