@@ -68,6 +68,19 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 | GET | `/api/get_history` | 历史记录列表 |
 | GET | `/api/history/{id}` | 历史记录详情 |
 | POST | `/api/upload_pdf` | 上传并解析 PDF 简历 |
+| POST | `/api/recommend_jobs` | 能力画像 + 联网推荐 3 个真实岗位（独立流程，不存库） |
+
+### 岗位推荐接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/jobs/recommend` | 同上（原始 API） |
+
+流程：`简历/背景 → AI 能力画像 → 搜索关键词 → DuckDuckGo 联网搜岗 → 从真实结果推荐 3 岗`
+
+- 岗位链接**必须**来自搜索结果，后端校验 `source_url` 不可 AI 编造
+- 不做爬虫、不登录招聘平台、不写入数据库
+- 与「生成面试准备方案」主流程**独立**，互不影响
 
 ### AI 原始接口
 
@@ -106,8 +119,8 @@ project1_public/
 │   ├── auth.py              # 登录注册
 │   ├── history.py           # 历史记录
 │   ├── pdf_parser.py        # PDF 解析
-│   ├── ai/                  # AI 核心逻辑
-│   └── routers/             # API 路由
+│   ├── ai/                  # AI 核心逻辑（含 job_recommend / job_web_search）
+│   └── routers/             # API 路由（含 job_recommend）
 ├── frontend/                # 静态前端页面
 ├── data/                    # SQLite 数据库文件（运行时生成）
 └── README.md

@@ -51,6 +51,7 @@
 
                 <div class="tab-container">
                     <button class="tab active" onclick="switchTab('practice', this)">💬 回答练习</button>
+                    <button class="tab" onclick="switchTab('jobs', this)">🔍 岗位推荐</button>
                     <button class="tab" onclick="switchTab('history', this)">📚 历史记录</button>
                 </div>
                 <div id="tabPractice" class="tab-content active">
@@ -62,6 +63,17 @@
                             <span id="submitBtnText">📤 提交回答，获取 AI 反馈</span>
                             <span id="submitLoading" class="hidden">⏳ 评估中...</span>
                         </button>
+                    </div>
+                </div>
+                <div id="tabJobs" class="tab-content">
+                    <div class="step">
+                        <div class="step-title"><span class="step-icon">🔍</span> 真实岗位推荐</div>
+                        <p>基于上方「简历 / 个人背景」提取能力画像，联网搜索并推荐 3 个真实岗位（含来源链接）。上传 PDF 后可直接搜索，系统会自动解析。</p>
+                        <button id="recommendJobsBtn" type="button" class="btn btn-secondary" style="width: 100%;">
+                            <span id="recommendJobsBtnText">🔎 搜索并推荐匹配岗位</span>
+                            <span id="recommendJobsLoading" class="hidden">⏳ 搜索中，约需 20-40 秒...</span>
+                        </button>
+                        <div id="jobRecommendStatus" class="job-status hidden"></div>
                     </div>
                 </div>
                 <div id="tabHistory" class="tab-content">
@@ -90,6 +102,11 @@
                         <div id="predictedQuestions" class="result-box"></div>
                     </div>
                 </div>
+                <div id="jobRecommendResult" class="hidden">
+                    <div class="step-title"><span class="step-icon">🔍</span> 岗位推荐结果</div>
+                    <div id="capabilityProfile" class="result-box"></div>
+                    <div id="recommendedJobsList" class="mt-2"></div>
+                </div>
                 <div id="feedbackResult" class="hidden">
                     <div class="step-title"><span class="step-icon">✨</span> AI 反馈与建议</div>
                     <div class="feedback-score" id="scoreDisplay"></div>
@@ -103,7 +120,7 @@
         </div>
     </div>
 
-    <script src="/static/app.js"></script>
+    <script src="/static/app.js?v=20260709"></script>
     <script src="/static/auth.js"></script>
 </body>
 </html>

@@ -186,3 +186,58 @@ ANSWER_EVAL_PROMPT = """请对候选人的面试回答进行评分、诊断和�
 5. diagnosis 2-5 条，低分回答 diagnosis 第一条须概括评分等级及核心问题（如"评分：不及格（42分），套路化回答，未正面介绍社团活动具体工作"）
 6. follow_up_risks、optimization_suggestions、details_to_add 各 2-5 条
 """
+
+CAPABILITY_PROFILE_PROMPT = """请根据用户简历/个人背景，提取能力画像并生成用于搜索真实招聘信息的 keywords。
+
+## 个人背景 / 简历
+{resume}
+
+请输出 JSON：
+{{
+  "summary": "<100字以内能力画像摘要：专业/经历/核心技能>",
+  "core_skills": ["<技能1>", "<技能2>", ...],
+  "experience_highlights": ["<经历亮点1>", ...],
+  "target_job_types": ["<适合岗位类型1>", "<适合岗位类型2>", ...],
+  "search_keywords": ["<搜索关键词1>", "<搜索关键词2>", "<搜索关键词3>"]
+}}
+
+要求：
+1. search_keywords 3-5 个，适合在招聘网站搜索（如「市场运营 实习 北京」「活动运营 校招」）
+2. 仅基于用户材料，禁止编造经历
+3. core_skills 3-6 个；experience_highlights 2-4 个；target_job_types 2-4 个
+"""
+
+JOB_RECOMMEND_PROMPT = """请从下方「联网搜索到的真实岗位候选列表」中，为用户推荐最匹配的 3 个岗位。
+
+## 用户能力画像
+{profile_summary}
+
+核心技能：{core_skills}
+经历亮点：{experience_highlights}
+适合岗位类型：{target_job_types}
+
+## 真实岗位候选列表（只能从此列表中选择，禁止编造）
+{candidates_text}
+
+请输出 JSON：
+{{
+  "jobs": [
+    {{
+      "source_index": <候选列表中的 index 整数>,
+      "job_title": "<岗位名称，可基于候选标题整理>",
+      "company_name": "<公司名称，从标题/摘要提取；无法确定则写「见来源链接」>",
+      "match_score": <0-100 匹配度>,
+      "recommendation_reason": "<50字以内推荐理由>",
+      "match_points": ["<匹配点1>", "<匹配点2>"],
+      "gaps": ["<欠缺点1>", "<欠缺点2>"]
+    }}
+  ]
+}}
+
+硬性约束：
+1. 必须推荐恰好 3 个岗位（若候选不足 3 个则全部推荐）
+2. source_index 必须是候选列表中存在的 index，不得虚构
+3. 禁止编造候选列表中不存在的岗位、公司或链接
+4. match_points、gaps 各 2-3 条，结合用户画像与岗位要求
+5. 不得重复选择同一 source_index
+"""

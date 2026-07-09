@@ -12,6 +12,7 @@ from interview import router as interview_router
 from routers.analyze import router as analyze_router
 from routers.answer import router as answer_router
 from routers.frontend_api import router as frontend_api_router
+from routers.job_recommend import router as job_recommend_router
 from routers.question import router as question_router
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -38,6 +39,7 @@ app.include_router(interview_router)
 app.include_router(analyze_router)
 app.include_router(question_router)
 app.include_router(answer_router)
+app.include_router(job_recommend_router)
 app.include_router(frontend_api_router)
 
 

@@ -5,6 +5,7 @@ import re
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
+from ai.job_recommend import recommend_jobs
 from ai.service import build_interview_plan, evaluate_answer
 from auth import get_session_user
 from history import save_interview_record, update_interview_record
@@ -16,6 +17,10 @@ router = APIRouter(prefix="/api", tags=["Frontend API"])
 
 class GeneratePlanRequest(BaseModel):
     job_description: str = Field(..., min_length=1)
+    resume_text: str = Field(..., min_length=1)
+
+
+class RecommendJobsRequest(BaseModel):
     resume_text: str = Field(..., min_length=1)
 
 
@@ -282,3 +287,15 @@ async def upload_pdf(request: Request, file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     return {"success": True, "resume_text": text}
+
+
+@router.post("/recommend_jobs")
+def recommend_jobs_compat(req: RecommendJobsRequest):
+    """独立流程：简历 → 能力画像 → 联网搜岗 → 推荐 3 个真实岗位（不写入数据库）。"""
+    try:
+        data = run_ai(recommend_jobs, req.resume_text)
+        return {"success": True, **data}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"岗位推荐失败：{exc}") from exc

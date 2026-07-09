@@ -48,3 +48,49 @@ class AnswerEvalResult(BaseModel):
         if len(value) <= 280:
             return value
         return value[:277].rstrip() + "…"
+
+
+class CapabilityProfileResult(BaseModel):
+    """能力画像与搜索关键词"""
+
+    summary: str = Field(description="能力画像摘要")
+    core_skills: list[str] = Field(description="核心技能")
+    experience_highlights: list[str] = Field(description="经历亮点")
+    target_job_types: list[str] = Field(description="适合岗位类型")
+    search_keywords: list[str] = Field(description="岗位搜索关键词")
+
+
+class JobSelectionItem(BaseModel):
+    """从搜索结果中选取的单条岗位"""
+
+    source_index: int = Field(ge=0, description="候选列表 index")
+    job_title: str
+    company_name: str
+    match_score: float = Field(ge=0, le=100)
+    recommendation_reason: str
+    match_points: list[str]
+    gaps: list[str]
+
+
+class JobSelectionResult(BaseModel):
+    jobs: list[JobSelectionItem]
+
+
+class RecommendedJob(BaseModel):
+    """推荐给用户的岗位（含真实来源链接）"""
+
+    job_title: str
+    company_name: str
+    source_url: str
+    match_score: float = Field(ge=0, le=100)
+    recommendation_reason: str
+    match_points: list[str]
+    gaps: list[str]
+
+
+class JobRecommendResponse(BaseModel):
+    """岗位推荐完整响应"""
+
+    capability_profile: CapabilityProfileResult
+    search_keywords: list[str]
+    jobs: list[RecommendedJob]

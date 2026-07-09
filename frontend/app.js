@@ -18,6 +18,85 @@ function parseApiError(data, fallback) {
     return data?.error || data?.message || fallback;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 120000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            throw new Error('请求超时，请检查网络后重试。');
+        }
+        throw error;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function readJsonResponse(response, fallback) {
+    const text = await response.text();
+    if (!text) return {};
+    try {
+        return JSON.parse(text);
+    } catch (error) {
+        throw new Error(fallback || '服务器返回格式异常，请稍后重试。');
+    }
+}
+
+function showJobStatus(message, type = 'info') {
+    const box = document.getElementById('jobRecommendStatus');
+    if (!box) return;
+    const cls = type === 'error' ? 'job-status-error' : type === 'success' ? 'job-status-success' : 'job-status-info';
+    box.className = `job-status ${cls}`;
+    box.textContent = message;
+    box.classList.remove('hidden');
+}
+
+function clearJobStatus() {
+    const box = document.getElementById('jobRecommendStatus');
+    if (!box) return;
+    box.textContent = '';
+    box.className = 'job-status hidden';
+}
+
+function showResultView(viewId) {
+    ['resultPanel', 'planResult', 'jobRecommendResult', 'feedbackResult'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+    });
+    document.querySelector('.right-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function parsePdfFile(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await fetchWithTimeout('/api/upload_pdf', {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin',
+    }, 60000);
+    const data = await readJsonResponse(response, 'PDF 解析失败');
+    if (!response.ok) throw new Error(parseApiError(data, 'PDF 解析失败'));
+    if (!data.resume_text || !data.resume_text.trim()) {
+        throw new Error('PDF 解析结果为空，请改用手动粘贴简历。');
+    }
+    document.getElementById('resume_text').value = data.resume_text;
+    return data.resume_text.trim();
+}
+
+async function resolveResumeText() {
+    const textarea = document.getElementById('resume_text');
+    const existing = textarea.value.trim();
+    if (existing) return existing;
+
+    const fileInput = document.getElementById('resume_pdf');
+    const file = fileInput?.files?.[0];
+    if (!file) return '';
+
+    showJobStatus('检测到 PDF 文件，正在自动解析简历...', 'info');
+    return parsePdfFile(file);
+}
+
 function switchTab(tabName, clickedBtn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -31,7 +110,7 @@ async function uploadResumePdf(clickedBtn) {
     const fileInput = document.getElementById('resume_pdf');
     const file = fileInput.files[0];
     if (!file) {
-        alert('请先选择 PDF 文件。');
+        showJobStatus('请先选择 PDF 文件。', 'error');
         return;
     }
 
@@ -41,16 +120,11 @@ async function uploadResumePdf(clickedBtn) {
     btn.disabled = true;
 
     try {
-        const formData = new FormData();
-        formData.append('file', file);
-        const response = await fetch('/api/upload_pdf', { method: 'POST', body: formData, credentials: 'same-origin' });
-        const data = await response.json();
-        if (!response.ok) throw new Error(parseApiError(data, 'PDF 解析失败'));
-        document.getElementById('resume_text').value = data.resume_text;
-        alert('PDF 解析成功，已填入简历文本框。');
+        await parsePdfFile(file);
+        showJobStatus('PDF 解析成功，已填入简历文本框。', 'success');
     } catch (error) {
         console.error(error);
-        alert(error.message || 'PDF 解析失败，请改用手动粘贴。');
+        showJobStatus(error.message || 'PDF 解析失败，请改用手动粘贴。', 'error');
     } finally {
         document.getElementById('uploadBtnText').classList.remove('hidden');
         document.getElementById('uploadLoading').classList.add('hidden');
@@ -282,3 +356,100 @@ async function viewHistoryDetail(recordId) {
         alert(error.message || '加载历史详情失败');
     }
 }
+
+function renderJobRecommend(data) {
+    const profile = data.capability_profile;
+    document.getElementById('capabilityProfile').innerHTML = `
+        <p><strong>能力画像：</strong>${profile.summary}</p>
+        <p><strong>核心技能：</strong>${(profile.core_skills || []).join('、')}</p>
+        <p><strong>经历亮点：</strong>${(profile.experience_highlights || []).join('；')}</p>
+        <p><strong>搜索关键词：</strong>${(data.search_keywords || []).join('、')}</p>
+    `;
+
+    const jobsHtml = (data.jobs || []).map((job, i) => `
+        <div class="job-card result-box" style="margin-bottom: 1rem;">
+            <h4>${i + 1}. ${job.job_title} <span style="color:#667eea;">@${job.company_name}</span></h4>
+            <p><strong>匹配度：</strong>${job.match_score}%</p>
+            <p><strong>推荐理由：</strong>${job.recommendation_reason}</p>
+            <p><strong>匹配点：</strong></p>
+            <ul>${(job.match_points || []).map(p => `<li>${p}</li>`).join('')}</ul>
+            <p><strong>欠缺点：</strong></p>
+            <ul>${(job.gaps || []).map(g => `<li>${g}</li>`).join('')}</ul>
+            <p><a href="${job.source_url}" target="_blank" rel="noopener noreferrer">查看来源链接 ↗</a></p>
+        </div>
+    `).join('');
+    document.getElementById('recommendedJobsList').innerHTML = jobsHtml || '<p>暂无推荐岗位</p>';
+}
+
+async function recommendJobs(clickedBtn) {
+    const btn = clickedBtn || document.getElementById('recommendJobsBtn');
+    if (!btn) {
+        showJobStatus('页面初始化异常，请刷新后重试。', 'error');
+        return;
+    }
+
+    let resume = '';
+    try {
+        resume = await resolveResumeText();
+    } catch (error) {
+        console.error(error);
+        showResultView('jobRecommendResult');
+        showJobStatus(error.message || 'PDF 解析失败，请改用手动粘贴。', 'error');
+        document.getElementById('capabilityProfile').innerHTML = `<p style="color:#dc3545;">${error.message || 'PDF 解析失败'}</p>`;
+        return;
+    }
+
+    if (!resume) {
+        showResultView('jobRecommendResult');
+        const msg = '请先在上方填写简历内容，或选择 PDF 文件（点击搜索时会自动解析）。';
+        showJobStatus(msg, 'error');
+        document.getElementById('capabilityProfile').innerHTML = `<p style="color:#dc3545;">${msg}</p>`;
+        document.getElementById('recommendedJobsList').innerHTML = '';
+        return;
+    }
+
+    document.getElementById('recommendJobsBtnText').classList.add('hidden');
+    document.getElementById('recommendJobsLoading').classList.remove('hidden');
+    btn.disabled = true;
+
+    showResultView('jobRecommendResult');
+    showJobStatus('正在提取能力画像并搜索国内招聘网站，约需 20-60 秒...', 'info');
+    document.getElementById('capabilityProfile').innerHTML = '<p>⏳ 正在分析简历并联网搜索匹配岗位...</p>';
+    document.getElementById('recommendedJobsList').innerHTML = '';
+
+    try {
+        const response = await fetchWithTimeout('/api/recommend_jobs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ resume_text: resume }),
+        }, 120000);
+        const data = await readJsonResponse(response, '岗位推荐返回异常，请稍后重试。');
+        if (!response.ok) throw new Error(parseApiError(data, '岗位推荐失败'));
+        if (!data.success) throw new Error(data.error || '岗位推荐失败');
+
+        renderJobRecommend(data);
+        showJobStatus('已成功推荐 3 个匹配岗位，请查看右侧结果。', 'success');
+    } catch (error) {
+        console.error(error);
+        const msg = error.message || '岗位推荐失败，请稍后重试。';
+        document.getElementById('capabilityProfile').innerHTML = `<p style="color:#dc3545;">${msg}</p>`;
+        showJobStatus(msg, 'error');
+    } finally {
+        document.getElementById('recommendJobsBtnText').classList.remove('hidden');
+        document.getElementById('recommendJobsLoading').classList.add('hidden');
+        btn.disabled = false;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('recommendJobsBtn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        recommendJobs(e.currentTarget);
+    });
+    document.getElementById('resume_pdf')?.addEventListener('change', (e) => {
+        if (e.target.files?.[0]) {
+            showJobStatus('已选择 PDF，可直接点击「搜索并推荐匹配岗位」（将自动解析）。', 'info');
+        }
+    });
+});

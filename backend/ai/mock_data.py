@@ -95,4 +95,49 @@ def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
             ],
         }
 
+    if name == "CapabilityProfileResult":
+        return {
+            "summary": "大三学生，具备社团活动策划、宣传文案、社群答疑与数据整理经历，适合运营/活动类实习岗位。",
+            "core_skills": ["活动执行", "宣传文案", "社群答疑", "数据整理", "竞品收集"],
+            "experience_highlights": [
+                "社团招新收集300+报名信息并协助线下宣讲",
+                "课程项目竞品资料整理与汇报",
+            ],
+            "target_job_types": ["市场运营实习", "活动运营实习", "用户运营实习"],
+            "search_keywords": ["市场运营 实习", "活动运营 校招", "用户增长 实习"],
+        }
+
+    if name == "JobSelectionResult":
+        return {
+            "jobs": [
+                {
+                    "source_index": 0,
+                    "job_title": "市场运营实习生",
+                    "company_name": "某互联网科技",
+                    "match_score": 78.0,
+                    "recommendation_reason": "岗位强调活动策划与数据整理，与用户社团招新经历高度相关。",
+                    "match_points": ["有活动执行与宣传经验", "具备数据整理意识"],
+                    "gaps": ["缺少互联网线上运营实战", "无正式实习经历"],
+                },
+                {
+                    "source_index": 1,
+                    "job_title": "活动运营实习生",
+                    "company_name": "某新媒体公司",
+                    "match_score": 74.0,
+                    "recommendation_reason": "侧重活动执行与用户增长，匹配用户项目经历。",
+                    "match_points": ["有线下活动协助经验", "具备文案能力"],
+                    "gaps": ["缺少增长策略相关案例"],
+                },
+                {
+                    "source_index": 2,
+                    "job_title": "用户运营实习生",
+                    "company_name": "某电商平台",
+                    "match_score": 70.0,
+                    "recommendation_reason": "社群维护与活动复盘要求与用户背景部分契合。",
+                    "match_points": ["有社群答疑经历", "有竞品信息收集经验"],
+                    "gaps": ["缺少活动复盘量化结果"],
+                },
+            ]
+        }
+
     raise ValueError(f"未找到 {schema.__name__} 的 Mock 数据")
