@@ -3,124 +3,388 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 面试助手 - Interview Copilot Demo</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <title>AI 面试助手 - Interview Copilot</title>
+    <link rel="stylesheet" href="/static/style.css?v=20260709-fix3">
 </head>
 <body>
-    <div class="top-nav">
-        <div class="brand">🤖 AI 面试助手</div>
-        <div class="user-info" id="navUserInfo"></div>
-    </div>
-
-    <div class="container">
-        <header>
-            <h1>🤖 AI 面试助手 Interview Copilot</h1>
-            <p>上传您的材料，获取个性化面试方案，通过模拟练习提升成功率</p>
+    <div class="app-frame">
+        <header class="app-header">
+            <a class="brand" href="/">
+                <span class="brand-mark">AI</span>
+                <span>AI 面试助手 Interview Copilot</span>
+            </a>
+            <div class="user-info" id="navUserInfo"></div>
         </header>
 
-        <div class="main-content">
-            <div class="left-panel">
-                <div class="step">
-                    <div class="step-title"><span class="step-icon">1</span> 输入面试目标与背景</div>
-                    <label for="job_description"><strong>岗位要求 / 面试目标</strong></label>
-                    <textarea id="job_description" placeholder="例如：某互联网公司招聘市场运营实习生，岗位职责包括协助完成线上活动策划、用户增长活动执行..."></textarea>
-
-                    <label for="resume_text" style="margin-top: 1.5rem; display: block;"><strong>简历 / 个人背景</strong></label>
-                    <textarea id="resume_text" placeholder="请将您的简历内容粘贴在此处，或上传 PDF 简历自动解析..."></textarea>
-
-                    <div style="margin-top: 1rem;">
-                        <label for="resume_pdf"><strong>或上传 PDF 简历</strong></label>
-                        <input type="file" id="resume_pdf" accept=".pdf" style="margin-top: 0.5rem;">
-                        <button class="btn btn-secondary" onclick="uploadResumePdf(this)" style="margin-top: 0.5rem; width: 100%;">
-                            <span id="uploadBtnText">📄 解析 PDF 简历</span>
-                            <span id="uploadLoading" class="hidden">⏳ 解析中...</span>
-                        </button>
-                    </div>
-
-                    <button class="btn" onclick="generateInterviewPlan(this)" style="margin-top: 1.5rem; width: 100%;">
-                        <span id="generateBtnText">🚀 生成我的面试准备方案</span>
-                        <span id="generateLoading" class="hidden">⏳ 分析中，约需 15-30 秒...</span>
+        <div class="app-body">
+            <aside class="side-nav">
+                <div class="side-nav-main">
+                    <button class="side-nav-item active" id="sideMaterialBtn" onclick="startNewInterview()">
+                        <span>＋</span>
+                        开始新面试
+                    </button>
+                    <button class="side-nav-item" id="sideJobsBtn" onclick="showJobsView()">
+                        <span>⌕</span>
+                        岗位推荐
+                    </button>
+                    <button class="side-nav-item" id="sideHistoryBtn" onclick="showHistoryView()">
+                        <span>↺</span>
+                        历史准备记录
                     </button>
                 </div>
 
-                <div class="step" id="step2" style="display: none;">
-                    <div class="step-title"><span class="step-icon">2</span> 选择问题开始练习</div>
-                    <p>以下是根据您的背景生成的推荐面试题，点击任一问题开始回答：</p>
-                    <div class="question-list" id="questionList"></div>
-                </div>
+                <section class="stage-panel" id="stagePanel">
+                    <h3>准备阶段</h3>
+                    <ol class="stage-list">
+                        <li class="stage-step active" data-stage-step="input">
+                            <span class="stage-dot">1</span>
+                            <span>上传材料</span>
+                        </li>
+                        <li class="stage-step" data-stage-step="analysis">
+                            <span class="stage-dot">2</span>
+                            <span>匹配分析</span>
+                        </li>
+                        <li class="stage-step" data-stage-step="practice">
+                            <span class="stage-dot">3</span>
+                            <span>面试练习</span>
+                        </li>
+                        <li class="stage-step" data-stage-step="feedback">
+                            <span class="stage-dot">4</span>
+                            <span>回答反馈</span>
+                        </li>
+                    </ol>
+                </section>
 
-                <div class="tab-container">
-                    <button class="tab active" onclick="switchTab('practice', this)">💬 回答练习</button>
-                    <button class="tab" onclick="switchTab('jobs', this)">🔍 岗位推荐</button>
-                    <button class="tab" onclick="switchTab('history', this)">📚 历史记录</button>
-                </div>
-                <div id="tabPractice" class="tab-content active">
-                    <div class="step" id="step3" style="display: none;">
-                        <div class="step-title"><span class="step-icon">3</span> 撰写您的回答</div>
-                        <p><strong id="currentQuestionText"></strong></p>
-                        <textarea id="userAnswer" placeholder="请在此处输入您的回答...（建议使用 STAR 法则：情境、任务、行动、结果）" rows="6"></textarea>
-                        <button class="btn" onclick="submitAnswer(this)" style="margin-top: 1rem; width: 100%;">
-                            <span id="submitBtnText">📤 提交回答，获取 AI 反馈</span>
-                            <span id="submitLoading" class="hidden">⏳ 评估中...</span>
-                        </button>
-                    </div>
-                </div>
-                <div id="tabJobs" class="tab-content">
-                    <div class="step">
-                        <div class="step-title"><span class="step-icon">🔍</span> 真实岗位推荐</div>
-                        <p>基于上方「简历 / 个人背景」提取能力画像，联网搜索并推荐 3 个真实岗位（含来源链接）。上传 PDF 后可直接搜索，系统会自动解析。</p>
-                        <button id="recommendJobsBtn" type="button" class="btn btn-secondary" style="width: 100%;">
-                            <span id="recommendJobsBtnText">🔎 搜索并推荐匹配岗位</span>
-                            <span id="recommendJobsLoading" class="hidden">⏳ 搜索中，约需 20-40 秒...</span>
-                        </button>
-                        <div id="jobRecommendStatus" class="job-status hidden"></div>
-                    </div>
-                </div>
-                <div id="tabHistory" class="tab-content">
-                    <div class="step">
-                        <div class="step-title"><span class="step-icon">📊</span> 练习历史</div>
-                        <p>登录后可保存并查看历史记录。</p>
-                        <button class="btn btn-secondary" onclick="loadHistory()" style="margin-bottom: 1rem;">🔄 刷新记录</button>
-                        <div id="historyList"></div>
-                    </div>
-                </div>
-            </div>
+                <div class="side-tip">补充具体经历，问题会更贴合。</div>
+            </aside>
 
-            <div class="right-panel">
-                <div id="resultPanel">
-                    <div style="text-align: center; padding: 3rem; color: #6c757d;">
-                        <h3>👈 请在左侧输入信息并生成方案</h3>
-                        <p>您的个性化面试准备方案和 AI 反馈将显示在此处。</p>
+            <main class="workspace">
+                <section id="materialView" class="view view-material">
+                    <div class="page-title">
+                        <h1>准备一次面试</h1>
+                        <p>输入目标岗位和个人材料，AI 会生成匹配分析、面试题与练习反馈。</p>
                     </div>
-                </div>
-                <div id="planResult" class="hidden">
-                    <div class="step-title"><span class="step-icon">📋</span> 您的专属面试准备方案</div>
-                    <div id="matchAnalysis" class="result-box"></div>
-                    <div class="mt-2">
-                        <div class="step-title"><span class="step-icon">❓</span> 推荐面试题</div>
-                        <p>系统已基于您的材料，生成了以下可能被问及的问题：</p>
-                        <div id="predictedQuestions" class="result-box"></div>
+
+                    <section class="panel material-panel onboarding-panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>目标岗位</h2>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <label class="field">
+                                <span>岗位要求</span>
+                                <textarea id="job_description" placeholder="粘贴岗位职责、任职要求、加分项等内容。"></textarea>
+                            </label>
+                        </div>
+
+                        <div class="material-section">
+                            <h2>个人材料</h2>
+                            <div class="upload-box" id="resumeUploadBox">
+                                <input type="file" id="resume_pdf" accept=".pdf" onchange="handlePdfFileChange()">
+                                <div class="upload-actions">
+                                    <button type="button" class="upload-trigger" id="resumeUploadTrigger" onclick="openResumePicker()">
+                                        <span id="uploadBtnText">选择简历</span>
+                                        <span id="uploadLoading" class="hidden">正在识别简历...</span>
+                                    </button>
+                                    <button type="button" class="upload-remove hidden" id="removeResumeBtn" onclick="removeResumePdf()">移除简历</button>
+                                </div>
+                                <strong id="uploadStatusTitle"></strong>
+                                <span id="uploadStatusSubtitle">支持 PDF，最大 10MB</span>
+                                <span id="uploadedFileName" class="uploaded-file-name hidden"></span>
+                            </div>
+                        </div>
+
+                        <details class="manual-material" id="manualMaterialPanel">
+                            <summary>没有简历，或想补充更多经历？手动粘贴个人背景</summary>
+                            <label class="field stretch">
+                                <span>个人背景补充</span>
+                                <textarea id="resume_text" placeholder="可补充项目、实习、课程、社团经历或技能亮点。"></textarea>
+                            </label>
+                        </details>
+
+                        <section class="ready-panel">
+                            <div class="generate-status-slot">
+                                <h2></h2>
+                                <p id="generateStatusText" class="generate-status hidden"></p>
+                            </div>
+                            <div class="generate-loading-pill hidden" id="generateLoadingPill" aria-live="polite">
+                                <span class="loading-label">
+                                    <span class="btn-spinner" aria-hidden="true"></span>
+                                    <span>生成中...</span>
+                                </span>
+                            </div>
+                            <div class="generate-action-slot">
+                                <button class="btn primary" onclick="generateInterviewPlan(this)">
+                                    <span id="generateBtnText">AI 生成准备方案</span>
+                                    <span id="generateLoading" class="loading-label hidden">
+                                        <span class="btn-spinner" aria-hidden="true"></span>
+                                        <span>生成中...</span>
+                                    </span>
+                                    <span id="generateArrow">›</span>
+                                </button>
+                                <button class="btn stop-generate hidden" id="stopGenerateBtn" onclick="stopGeneratePlan()">
+                                    <span class="stop-icon" aria-hidden="true"></span>
+                                    <span>停止生成</span>
+                                </button>
+                            </div>
+                        </section>
+                    </section>
+                </section>
+
+                <section id="practiceView" class="view view-practice hidden">
+                    <div class="practice-layout">
+                        <section class="practice-main">
+                            <section id="planOverviewView">
+                            <div class="plan-dashboard">
+                                <span class="plan-target-icon">◎</span>
+                                <div class="plan-summary">
+                                    <h1><span>面试目标：</span><strong id="practiceTarget">未命名面试准备</strong></h1>
+                                    <p id="practiceMeta">请先完成素材上传并生成面试准备方案。</p>
+                                </div>
+                                <button class="btn ghost" onclick="returnToMaterialDraft()">返回修改</button>
+                            </div>
+
+                            <section class="section-block match-insight-block">
+                                <div class="section-head">
+                                    <h2>岗位匹配深度分析</h2>
+                                </div>
+                                <div class="match-insight-card">
+                                    <div class="match-gauge-panel">
+                                        <div class="match-ring" id="matchScoreRing" aria-label="综合匹配度待生成">
+                                            <div class="match-ring-core">
+                                                <strong id="matchScoreText">待生成</strong>
+                                                <span>综合匹配度</span>
+                                            </div>
+                                        </div>
+                                        <p id="matchScoreNote">当前背景与岗位要求的贴合度</p>
+                                        <span class="match-level-badge" id="matchLevelBadge">待生成</span>
+                                    </div>
+                                    <div class="match-insight-grid">
+                                        <section class="match-insight-section match-strength-section">
+                                            <h3>核心优势</h3>
+                                            <div class="match-chip-list" id="matchStrengthsList">
+                                                <span>暂无明确优势</span>
+                                            </div>
+                                            <p class="match-insight-summary" id="matchStrengthSummary">待生成</p>
+                                        </section>
+                                        <section class="match-insight-section match-risk-section">
+                                            <h3>待提升点</h3>
+                                            <div class="match-chip-list" id="matchWeaknessesList">
+                                                <span>暂无明确短板</span>
+                                            </div>
+                                            <p class="match-insight-summary" id="matchWeaknessSummary">待生成</p>
+                                        </section>
+                                        <section class="match-insight-section match-advice-section">
+                                            <h3>备考锦囊</h3>
+                                            <p id="matchSuggestionText">补充更具体的项目经历后，分析会更准确</p>
+                                        </section>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="section-block plan-focus-block">
+                                <div class="section-head">
+                                    <h2>本次最需要准备的 3 件事</h2>
+                                </div>
+                                <ol id="preparationFocusList" class="focus-list">
+                                    <li>待生成</li>
+                                </ol>
+                            </section>
+
+                            <section class="section-block analysis-detail-block" id="analysisBlock">
+                                <details class="analysis-detail">
+                                    <summary>查看完整匹配分析</summary>
+                                    <div id="matchAnalysis" class="analysis-content"></div>
+                                </details>
+                            </section>
+
+                            <section class="section-block">
+                                <div class="section-head">
+                                    <div>
+                                        <h2>面试题</h2>
+                                        <span id="questionCountText" class="section-subtitle">待生成</span>
+                                    </div>
+                                    <div class="question-batch-actions" aria-label="面试题分页">
+                                        <button class="question-page-btn" id="questionPrevBatchBtn" onclick="showPreviousQuestionBatch()" aria-label="上一组题目" title="上一组题目">‹</button>
+                                        <button class="question-page-btn" id="questionBatchBtn" onclick="showNextQuestionBatch()" aria-label="下一组题目" title="下一组题目">›</button>
+                                    </div>
+                                </div>
+                                <div class="question-cards" id="questionList"></div>
+                            </section>
+                            </section>
+
+                            <section id="questionPracticeView" class="single-practice-view hidden">
+                                <button class="text-link back-plan-link" onclick="showPlanOverview()">‹ 返回准备方案</button>
+                            <section class="answer-card" id="answerPanel">
+                                <div class="challenge-card">
+                                    <div>
+                                        <span class="eyebrow" id="currentQuestionBadge">当前题目</span>
+                                        <h2 id="currentQuestionText">请选择一道题开始回答</h2>
+                                    </div>
+                                </div>
+                                <div class="answer-editor">
+                                    <div class="answer-title">
+                                        <h3>你的回答</h3>
+                                    </div>
+                                    <textarea id="userAnswer" placeholder="请像真实面试一样回答，不需要一次写得很完美。"></textarea>
+                                    <div class="answer-footer">
+                                        <span id="answerStats">当前字数：0 字</span>
+                                        <button class="btn primary" id="submitAnswerBtn" onclick="submitAnswer(this)">
+                                            <span id="submitBtnText">提交 AI 诊断</span>
+                                            <span id="submitLoading" class="loading-label hidden">
+                                                <span class="btn-spinner" aria-hidden="true"></span>
+                                                <span>诊断中...</span>
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="feedback-card hidden" id="feedbackResult">
+                                <div class="feedback-overview">
+                                    <div class="feedback-score-ring" id="feedbackScoreRing" aria-label="回答评分待生成">
+                                        <div class="feedback-score-core">
+                                            <strong id="scoreDisplay">--</strong>
+                                            <span>回答评分</span>
+                                        </div>
+                                    </div>
+                                    <div class="feedback-summary">
+                                        <div class="feedback-title-row">
+                                            <h2>AI 反馈与建议</h2>
+                                            <span class="feedback-level-badge" id="feedbackLevelBadge">待生成</span>
+                                        </div>
+                                        <p id="feedbackConclusion">已完成本题诊断。</p>
+                                        <div class="feedback-focus-tags" id="focusFeedback"></div>
+                                    </div>
+                                </div>
+                                <div class="feedback-sections">
+                                    <section class="feedback-section feedback-primary-section">
+                                        <h3>主要问题</h3>
+                                        <div id="diagnosisFeedback"></div>
+                                    </section>
+                                    <section class="feedback-section feedback-primary-section">
+                                        <h3>优化建议</h3>
+                                        <div id="suggestionFeedback"></div>
+                                    </section>
+                                    <section class="feedback-section feedback-risk-section hidden" id="riskFeedbackBlock">
+                                        <h3>追问风险</h3>
+                                        <div id="riskFeedback"></div>
+                                    </section>
+                                    <section class="feedback-section feedback-user-answer-block hidden" id="userAnswerFeedbackBlock">
+                                        <h3>你的回答</h3>
+                                        <div id="userAnswerFeedback"></div>
+                                    </section>
+                                    <section class="feedback-section feedback-answer-block hidden" id="optimizedAnswerBlock">
+                                        <h3>优化后的回答</h3>
+                                        <div id="optimizedAnswerFeedback"></div>
+                                    </section>
+                                    <section class="feedback-section hidden" id="detailsFeedbackBlock">
+                                        <h3>建议补充的真实细节</h3>
+                                        <div id="detailsFeedback"></div>
+                                    </section>
+                                    <details class="feedback-detail" id="feedbackDetailBlock">
+                                        <summary>查看评分依据</summary>
+                                        <div id="feedbackDetailContent"></div>
+                                    </details>
+                                </div>
+                                <div class="action-row">
+                                    <button class="btn ghost" onclick="showPlanOverview()">返回准备方案</button>
+                                    <button class="btn ghost hidden" id="retryAnswerBtn" onclick="retryCurrentQuestion()">重新回答</button>
+                                    <button class="btn ghost" id="practicePrevBtn" onclick="practicePreviousQuestion()">‹ 上一题</button>
+                                    <button class="btn primary" id="practiceNextBtn" onclick="practiceNextQuestion()">继续下一题 ›</button>
+                                </div>
+                            </section>
+                            </section>
+                        </section>
+
+                        <aside class="practice-aside">
+                            <h3>最近练习记录</h3>
+                            <span id="recentHistoryCount">加载中...</span>
+                            <div id="recentPracticeList" class="recent-list"></div>
+                            <button class="text-link" onclick="showHistoryView()">查看完整历史记录</button>
+                        </aside>
                     </div>
-                </div>
-                <div id="jobRecommendResult" class="hidden">
-                    <div class="step-title"><span class="step-icon">🔍</span> 岗位推荐结果</div>
-                    <div id="capabilityProfile" class="result-box"></div>
-                    <div id="recommendedJobsList" class="mt-2"></div>
-                </div>
-                <div id="feedbackResult" class="hidden">
-                    <div class="step-title"><span class="step-icon">✨</span> AI 反馈与建议</div>
-                    <div class="feedback-score" id="scoreDisplay"></div>
-                    <div id="diagnosisFeedback" class="result-box"></div>
-                    <div id="suggestionFeedback" class="result-box" style="border-left-color: #17a2b8; margin-top: 1rem;"></div>
-                    <div class="mt-2">
-                        <button class="btn" onclick="backToQuestions()">🔄 继续练习其他问题</button>
+                </section>
+
+                <section id="jobsView" class="view view-jobs hidden">
+                    <div class="jobs-layout">
+                        <div class="history-head">
+                            <div>
+                                <h1>真实岗位推荐</h1>
+                                <p>基于「准备一次面试」页面上传或填写的简历材料，提取能力画像并联网搜索国内招聘网站，推荐 3 个匹配岗位（含来源链接）。</p>
+                            </div>
+                            <button class="btn ghost" onclick="showMaterialView()">返回上传材料</button>
+                        </div>
+
+                        <section class="panel jobs-panel">
+                            <div class="panel-head compact">
+                                <div>
+                                    <h2>搜索匹配岗位</h2>
+                                    <p class="muted">可直接使用已上传的 PDF 或手动粘贴的简历，无需重复填写。</p>
+                                </div>
+                            </div>
+                            <div class="panel-body jobs-panel-body">
+                                <div id="jobsResumeHint" class="jobs-resume-hint">当前尚未检测到简历材料，请先在「开始新面试」页面上传或粘贴。</div>
+                                <button type="button" id="recommendJobsBtn" class="btn primary">
+                                    <span id="recommendJobsBtnText">搜索并推荐匹配岗位</span>
+                                    <span id="recommendJobsLoading" class="loading-label hidden">
+                                        <span class="btn-spinner" aria-hidden="true"></span>
+                                        <span>搜索中，约需 20-60 秒...</span>
+                                    </span>
+                                </button>
+                                <div id="jobRecommendStatus" class="job-status hidden"></div>
+                            </div>
+                        </section>
+
+                        <section id="jobRecommendResult" class="job-results hidden">
+                            <div class="section-head">
+                                <h2>推荐结果</h2>
+                            </div>
+                            <div id="capabilityProfile" class="summary-section summary-section-wide"></div>
+                            <div id="recommendedJobsList" class="job-cards"></div>
+                        </section>
                     </div>
-                </div>
-            </div>
+                </section>
+
+                <section id="historyView" class="view view-history hidden">
+                    <div class="history-layout">
+                        <section class="history-list-panel" id="historyListView">
+                            <div class="history-head">
+                                <div>
+                                    <h1>历史准备记录</h1>
+                                    <p>管理你过去所有的面试申请和 AI 生成的准备方案</p>
+                                </div>
+                                <button class="btn primary" onclick="showMaterialView()">＋ 新建面试准备</button>
+                            </div>
+                            <div class="history-toolbar">
+                                <label class="search-box">
+                                    <span>⌕</span>
+                                    <input id="historySearchInput" type="search" placeholder="搜索标题或问题..." oninput="renderHistoryList()">
+                                </label>
+                                <button class="filter-btn" onclick="loadHistory()">刷新记录</button>
+                            </div>
+                            <div class="history-table-head">
+                                <span>记录</span>
+                                <span>匹配度 / 评分</span>
+                            </div>
+                            <div id="historyList" class="history-list"></div>
+                        </section>
+
+                        <section class="history-detail-page hidden" id="historyDetailView">
+                            <button class="text-link history-back-link" onclick="showHistoryListOnly()">‹ 返回历史记录</button>
+                            <div id="historyDetail" class="history-detail-empty">
+                                请选择一条历史记录查看详情。
+                            </div>
+                        </section>
+                    </div>
+                </section>
+            </main>
         </div>
+
     </div>
 
-    <script src="/static/app.js?v=20260709"></script>
-    <script src="/static/auth.js"></script>
+    <script src="/static/app.js?v=20260709-fix3"></script>
+    <script src="/static/auth.js?v=20260709-fix3"></script>
 </body>
 </html>

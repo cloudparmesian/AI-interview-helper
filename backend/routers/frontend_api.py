@@ -30,12 +30,14 @@ class SubmitAnswerRequest(BaseModel):
     job_target: str | None = Field(None, min_length=1)
     resume: str | None = Field(None, min_length=1)
     questions: list[dict] | None = None
+    match_analysis: dict | None = None
 
 
 def _resolve_plan_context(req: SubmitAnswerRequest, request: Request) -> tuple[str, str, list, dict | None]:
     """优先使用请求体中的方案数据，避免 Session Cookie 容量不足导致上下文丢失。"""
     if req.job_target and req.resume and req.questions:
-        return req.job_target, req.resume, req.questions, request.session.get("match_analysis")
+        match_analysis = req.match_analysis or request.session.get("match_analysis")
+        return req.job_target, req.resume, req.questions, match_analysis
 
     job_target = request.session.get("job_target")
     resume = request.session.get("resume")
@@ -139,6 +141,7 @@ def generate_plan(req: GeneratePlanRequest, request: Request):
 
     request.session["job_target"] = req.job_description
     request.session["resume"] = req.resume_text
+    request.session["match_analysis"] = match
     # 完整方案数据改由前端持有并在提交时回传，Session 仅保留 record_id 等轻量字段
     request.session.pop("questions", None)
     request.session.pop("match_analysis", None)
@@ -159,8 +162,10 @@ def generate_plan(req: GeneratePlanRequest, request: Request):
         "success": True,
         "plan": {
             "match_analysis": format_match_analysis(match),
+            "match_analysis_data": match,
             "predicted_questions": [q["question"] for q in questions],
             "questions_detail": questions,
+            "question_count": len(questions),
         },
         "record_id": request.session.get("current_record_id"),
     }

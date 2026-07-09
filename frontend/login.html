@@ -7,32 +7,50 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="auth-page">
-    <div class="auth-card">
-        <h1>🤖 AI 面试助手</h1>
-        <p class="subtitle">登录后开始你的面试准备之旅</p>
-
-        <div id="alertBox"></div>
-
-        <form onsubmit="handleLogin(event)">
-            <div class="form-group">
-                <label for="username">用户名</label>
-                <input type="text" id="username" placeholder="请输入用户名" autocomplete="username" required>
+    <main class="auth-shell">
+        <section class="auth-brand">
+            <div class="auth-logo">
+                <span class="brand-mark large">AI</span>
+                <div>
+                    <h1>AI 面试助手</h1>
+                    <p>Interview Copilot</p>
+                </div>
             </div>
+        </section>
 
-            <div class="form-group">
-                <label for="password">密码</label>
-                <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password" required>
-            </div>
+        <section class="auth-card">
+            <h2>欢迎回来</h2>
+            <p class="subtitle">请输入您的凭据以访问您的面试准备方案</p>
 
-            <button type="submit" class="btn">🔑 登录</button>
-        </form>
+            <div id="alertBox"></div>
 
-        <div class="auth-footer">
-            还没有账号？<a href="/register">立即注册</a>
-        </div>
-    </div>
+            <form onsubmit="handleLogin(event)">
+                <label class="form-group" for="username">
+                    <span>用户名 / 邮箱</span>
+                    <input type="text" id="username" placeholder="name@example.com" autocomplete="username" required>
+                </label>
+
+                <label class="form-group" for="password">
+                    <span>密码</span>
+                    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password" required>
+                </label>
+
+                <button type="submit" class="btn primary full">立即登录 <span>›</span></button>
+            </form>
+
+            <div class="auth-divider"><span>或者</span></div>
+            <a class="btn ghost full" href="/register">还没有账号？点击注册</a>
+        </section>
+
+        <section class="auth-features">
+            <div><span>◎</span><p>精准岗位匹配</p></div>
+            <div><span>↯</span><p>实时 AI 诊断</p></div>
+            <div><span>▣</span><p>隐私安全保障</p></div>
+        </section>
+
+        <footer class="auth-footer">服务协议　隐私声明　© 2024 Interview Copilot</footer>
+    </main>
 
     <script src="/static/auth.js"></script>
 </body>
 </html>
-

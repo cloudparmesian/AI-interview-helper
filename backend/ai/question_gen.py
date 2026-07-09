@@ -8,7 +8,7 @@ def generate_questions(
     resume: str,
     match_result: MatchAnalysisResult,
 ) -> list[InterviewQuestion]:
-    """基于匹配度分析结果，生成 5 道针对性面试题。"""
+    """基于匹配度分析结果，生成 9 道针对性面试题。"""
     prompt = QUESTION_GEN_PROMPT.format(
         job_target=job_target.strip(),
         resume=resume.strip(),

@@ -53,6 +53,22 @@ def get_mock_response(prompt: str, schema: type) -> dict[str, Any]:
                     "question": "你为什么想应聘市场运营实习？你认为自己最大的优势是什么？",
                     "focus_point": "求职动机、自我认知",
                 },
+                {
+                    "question": "如果让你负责一次线上活动的用户触达，你会如何设计宣传节奏？",
+                    "focus_point": "活动节奏规划、用户触达思路",
+                },
+                {
+                    "question": "你过去经历中，哪一次协作让你印象最深？你在其中扮演什么角色？",
+                    "focus_point": "协作能力、角色定位",
+                },
+                {
+                    "question": "面对活动数据不理想时，你会从哪些维度排查原因？",
+                    "focus_point": "问题分析、数据复盘意识",
+                },
+                {
+                    "question": "你如何在有限时间内平衡多项活动执行任务？",
+                    "focus_point": "时间管理、执行优先级",
+                },
             ]
         }
 

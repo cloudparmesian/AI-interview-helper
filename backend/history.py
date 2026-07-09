@@ -8,12 +8,14 @@ router = APIRouter(prefix="/history", tags=["History"])
 
 def _format_record_summary(row: dict) -> dict:
     answer_eval = json_loads(row.get("answer_eval")) or {}
+    match_analysis = json_loads(row.get("match_analysis")) or {}
     question = row.get("selected_question") or ""
     preview = question[:60] + ("..." if len(question) > 60 else "")
     return {
         "id": row["id"],
         "time": row["created_at"],
         "score": row.get("score") or answer_eval.get("score"),
+        "match_score": match_analysis.get("match_score"),
         "question_preview": preview or "未作答",
         "title": row.get("title") or row.get("job_target", "")[:40],
     }
@@ -98,7 +100,7 @@ def get_history(request: Request):
     with db_session() as conn:
         rows = conn.execute(
             """
-            SELECT id, title, job_target, selected_question, answer_eval, score, created_at
+            SELECT id, title, job_target, selected_question, answer_eval, score, match_analysis, created_at
             FROM interview_records
             WHERE user_id = ?
             ORDER BY created_at DESC

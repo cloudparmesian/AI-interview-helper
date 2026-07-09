@@ -2,6 +2,9 @@
 /.env
 *.env.local
 
+# 旧版前端备份（本地保留，不提交）
+frontend_legacy/
+
 # Python
 __pycache__/
 *.py[cod]

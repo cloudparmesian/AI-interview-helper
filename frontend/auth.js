@@ -3,6 +3,12 @@
  * 负责：登录、注册表单处理与状态管理
  */
 
+const AUTH_API_BASE_URL = window.AUTH_API_BASE_URL || '';
+
+function authApiUrl(path) {
+    return `${AUTH_API_BASE_URL}${path}`;
+}
+
 // ========================
 // 注册 - 表单验证与提交
 // ========================
@@ -36,9 +42,10 @@ async function handleRegister(event) {
 
     // 提交到后端
     try {
-        const response = await fetch('/api/register', {
+        const response = await fetch(authApiUrl('/api/register'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ username, email, password })
         });
         const data = await response.json();
@@ -73,9 +80,10 @@ async function handleLogin(event) {
     }
 
     try {
-        const response = await fetch('/api/login', {
+        const response = await fetch(authApiUrl('/api/login'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ username, password })
         });
         const data = await response.json();
@@ -97,7 +105,10 @@ async function handleLogin(event) {
 // ========================
 async function handleLogout() {
     try {
-        await fetch('/api/logout', { method: 'POST' });
+        await fetch(authApiUrl('/api/logout'), {
+            method: 'POST',
+            credentials: 'include',
+        });
     } catch (e) {
         // 即使请求失败也跳转
     }
@@ -121,13 +132,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // 在主应用页面时，检查用户是否已登录
     const navUserInfo = document.getElementById('navUserInfo');
     if (navUserInfo) {
-        fetch('/api/check_auth')
+        fetch(authApiUrl('/api/check_auth'), { credentials: 'include' })
             .then(r => r.json())
             .then(data => {
                 if (data.logged_in) {
                     navUserInfo.innerHTML = `
-                        <span>欢迎，${data.username}</span>
-                        <a href="#" onclick="handleLogout()">退出登录</a>
+                        <span class="user-badge">${data.username}</span>
+                        <a href="#" onclick="handleLogout()" title="退出登录">退出</a>
                     `;
                 } else {
                     navUserInfo.innerHTML = `
