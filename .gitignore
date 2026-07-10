@@ -1,5 +1,6 @@
-# 本地覆盖配置（backend/.env 需纳入仓库时请保留未忽略）
+# 本地密钥配置（勿提交，使用 backend/.env.example 作为模板）
 /.env
+backend/.env
 *.env.local
 
 # 旧版前端备份（本地保留，不提交）
